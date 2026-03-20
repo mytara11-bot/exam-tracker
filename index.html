@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACGP Exam Eligibility Tracker — AKT &amp; KFP Post-GPT2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f4f6f9;
+    color: #1d2d44;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px;
+  }
+
+  /* HEADER */
+  .header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #3d5a80;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1d2d44;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #6b7d94;
+    font-weight: 500;
+  }
+  .badge {
+    background: #3d5a80;
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* INFO BANNER */
+  .info-banner {
+    background: #fff;
+    border: 1px solid #d3dce6;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: #3d5a80;
+    line-height: 1.6;
+  }
+  .info-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* FORM */
+  .form-card {
+    background: #fff;
+    border: 1px solid #d3dce6;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .form-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #3d5a80;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .form-group { flex: 1; min-width: 180px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7d94;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d3dce6;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    color: #1d2d44;
+    background: #fafbfc;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus { border-color: #3d5a80; }
+
+  .add-btn {
+    padding: 10px 22px;
+    background: #ee6c4d;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .add-btn:hover { background: #d95b3e; }
+  .add-btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* SUMMARY PILLS */
+  .summary-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .summary-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7d94;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .pill {
+    background: #e8eef4;
+    color: #3d5a80;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pill-count { color: #ee6c4d; font-weight: 700; }
+
+  /* SORT */
+  .sort-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .sort-label {
+    font-size: 12px;
+    color: #6b7d94;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .sort-btn {
+    padding: 4px 12px;
+    border: 1px solid #d3dce6;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    color: #6b7d94;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .sort-btn.active {
+    background: #3d5a80;
+    color: #fff;
+    border-color: #3d5a80;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid #d3dce6;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 12px 14px;
+    background: #f0f4f8;
+    font-weight: 700;
+    color: #3d5a80;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #d3dce6;
+  }
+  td {
+    padding: 12px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid #edf0f4;
+  }
+  .reg-name { font-weight: 600; color: #1d2d44; }
+  .cycle-tag {
+    display: inline-block;
+    background: #3d5a80;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .date-range { font-size: 12px; color: #555; }
+  .exam-line { font-size: 12px; margin-bottom: 2px; }
+  .exam-label {
+    display: inline-block;
+    width: 32px;
+    font-weight: 700;
+    color: #ee6c4d;
+    font-size: 11px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-text { font-size: 12px; font-weight: 500; }
+
+  .icon-btn {
+    background: none;
+    border: 1px solid #d3dce6;
+    border-radius: 4px;
+    padding: 3px 7px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #3d5a80;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: #f0f4f8; }
+  .icon-btn-danger {
+    background: none;
+    border: 1px solid #e5c5c0;
+    border-radius: 4px;
+    padding: 3px 7px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #c0392b;
+    transition: background 0.15s;
+  }
+  .icon-btn-danger:hover { background: #fdf0ee; }
+
+  .edit-input {
+    padding: 6px 8px;
+    border: 1.5px solid #3d5a80;
+    border-radius: 4px;
+    font-size: 13px;
+    width: 100%;
+    background: #f8fafc;
+  }
+  .actions-cell { display: flex; gap: 4px; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: #6b7d94;
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 8px; }
+  .empty-text { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .empty-hint { font-size: 13px; color: #8fa0b4; }
+
+  /* REFERENCE */
+  details.ref-section {
+    margin-top: 24px;
+    border: 1px solid #d3dce6;
+    border-radius: 8px;
+    background: #fafbfc;
+  }
+  details.ref-section summary {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #3d5a80;
+    cursor: pointer;
+  }
+  .ref-table-wrap { padding: 0 16px 16px; overflow-x: auto; }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ref-table th {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1.5px solid #d3dce6;
+    font-weight: 700;
+    color: #3d5a80;
+    font-size: 11px;
+    text-transform: uppercase;
+    background: transparent;
+  }
+  .ref-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #edf0f4;
+    color: #444;
+  }
+  .ref-note {
+    font-size: 11px;
+    color: #8fa0b4;
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #a0aec0;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #edf0f4;
+  }
+
+  @media (max-width: 600px) {
+    .header-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .form-row { flex-direction: column; }
+    .add-btn { width: 100%; }
+    .title { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper" id="app">
+  <div class="header-bar">
+    <div class="header-left">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="2" y="2" width="24" height="24" rx="4" stroke="#3d5a80" stroke-width="2.5" fill="none"/>
+        <path d="M8 14h12M14 8v12" stroke="#ee6c4d" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="title">Exam Eligibility Tracker</div>
+        <div class="subtitle">RACGP AKT &amp; KFP · Post-GPT2 Eligibility</div>
+      </div>
+    </div>
+    <div class="badge" id="count-badge">0 registrars</div>
+  </div>
+
+  <div class="info-banner">
+    <span class="info-icon">ℹ</span>
+    <span>
+      <strong>Eligibility rule:</strong> AGPT registrars must complete GPT2 by the AKT exam date.
+      The RACGP 31-day grace applies if the exam falls within 31 days before GPT2 completion.
+      Dates are projected from confirmed 2026 patterns — always verify with RACGP closer to the time.
+    </span>
+  </div>
+
+  <div class="form-card">
+    <div class="form-title">Add Registrar</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="reg-name">Registrar Name</label>
+        <input type="text" id="reg-name" placeholder="e.g. Dr Sarah Chen">
+      </div>
+      <div class="form-group">
+        <label for="reg-date">GPT2 Completion Date</label>
+        <input type="date" id="reg-date">
+      </div>
+      <button class="add-btn" id="add-btn" disabled>+ Add</button>
+    </div>
+  </div>
+
+  <div id="results-area" style="display:none;">
+    <div class="summary-row" id="summary-pills"></div>
+    <div class="sort-row">
+      <span class="sort-label">Sort by:</span>
+      <button class="sort-btn active" data-sort="added">Date added</button>
+      <button class="sort-btn" data-sort="name">Name</button>
+      <button class="sort-btn" data-sort="gpt2">GPT2 date</button>
+      <button class="sort-btn" data-sort="cycle">Exam cycle</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%">Registrar</th>
+            <th style="width:14%">GPT2 Complete</th>
+            <th style="width:11%">Eligible Cycle</th>
+            <th style="width:18%">Enrolment Window</th>
+            <th style="width:15%">AKT / KFP Dates</th>
+            <th style="width:14%">Status</th>
+            <th style="width:6%;text-align:center"></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="empty" id="empty-state">
+    <div class="empty-icon">📋</div>
+    <p class="empty-text">No registrars added yet</p>
+    <p class="empty-hint">Add a registrar above to calculate their first eligible exam cycle</p>
+  </div>
+
+  <details class="ref-section">
+    <summary>📅 Reference: Projected Exam Cycle Dates (2025–2030)</summary>
+    <div class="ref-table-wrap">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Cycle</th><th>Enrolment Opens</th><th>Enrolment Closes</th><th>AKT</th><th>KFP</th>
+          </tr>
+        </thead>
+        <tbody id="ref-body"></tbody>
+      </table>
+      <p class="ref-note">* Dates from 2027 onward are projected based on the confirmed 2026 pattern. Always verify with the RACGP closer to the time.</p>
+    </div>
+  </details>
+
+  <div class="footer">Data saved in your browser via localStorage · Projected dates based on confirmed 2026 RACGP cycle pattern</div>
+</div>
+
+<script>
+// ── Cycle Generation ──
+function generateCycles(startYear, endYear) {
+  const cycles = [];
+  for (let y = startYear; y <= endYear; y++) {
+    cycles.push({
+      id: y + '.1',
+      enrolOpen:  new Date(y-1, 8, 2),
+      enrolClose: new Date(y-1, 8, 30),
+      aktDate:    new Date(y, 0, 16),
+      kfpDate:    new Date(y, 0, 17),
+    });
+    cycles.push({
+      id: y + '.2',
+      enrolOpen:  new Date(y, 2, 26),
+      enrolClose: new Date(y, 3, 23),
+      aktDate:    new Date(y, 6, 3),
+      kfpDate:    new Date(y, 6, 4),
+    });
+  }
+  return cycles;
+}
+
+const ALL_CYCLES = generateCycles(2025, 2032);
+
+function findCycleById(id) {
+  return ALL_CYCLES.find(c => c.id === id) || null;
+}
+
+function findEligibleCycle(gpt2Str) {
+  const gpt2 = new Date(gpt2Str);
+  for (const cycle of ALL_CYCLES) {
+    const diff = (gpt2 - cycle.aktDate) / 864e5;
+    if (diff <= 0 || diff <= 31) {
+      if (cycle.aktDate >= new Date(2025, 0, 1)) return cycle;
+    }
+  }
+  return null;
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' });
+}
+
+function getCycleStatus(cycle) {
+  if (!cycle) return { label:'Unknown', color:'#888' };
+  const now = new Date(); now.setHours(0,0,0,0);
+  if (now < cycle.enrolOpen) return { label:'Enrolment not yet open', color:'#b87a1a' };
+  if (now <= cycle.enrolClose) return { label:'Enrolment OPEN now', color:'#1a7a3a' };
+  if (now < cycle.aktDate) return { label:'Enrolment closed — exam upcoming', color:'#6a4c93' };
+  return { label:'Exam completed', color:'#666' };
+}
+
+// ── State ──
+const STORAGE_KEY = 'racgp-exam-registrars';
+let registrars = [];
+let currentSort = 'added';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) registrars = JSON.parse(raw);
+  } catch(e) { registrars = []; }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(registrars));
+}
+
+// ── DOM refs ──
+const nameInput = document.getElementById('reg-name');
+const dateInput = document.getElementById('reg-date');
+const addBtn    = document.getElementById('add-btn');
+const tableBody = document.getElementById('table-body');
+const resultsArea = document.getElementById('results-area');
+const emptyState  = document.getElementById('empty-state');
+const countBadge  = document.getElementById('count-badge');
+const summaryPills = document.getElementById('summary-pills');
+const refBody = document.getElementById('ref-body');
+
+// ── Form validation ──
+function checkForm() {
+  addBtn.disabled = !(nameInput.value.trim() && dateInput.value);
+}
+nameInput.addEventListener('input', checkForm);
+dateInput.addEventListener('input', checkForm);
+
+function handleAdd() {
+  const n = nameInput.value.trim();
+  const d = dateInput.value;
+  if (!n || !d) return;
+  const cycle = findEligibleCycle(d);
+  registrars.push({
+    id: Date.now().toString(),
+    name: n,
+    gpt2Date: d,
+    cycleId: cycle ? cycle.id : 'N/A',
+    addedAt: Date.now()
+  });
+  nameInput.value = '';
+  dateInput.value = '';
+  checkForm();
+  saveData();
+  render();
+  nameInput.focus();
+}
+
+addBtn.addEventListener('click', handleAdd);
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd(); });
+dateInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd(); });
+
+// ── Sort ──
+document.querySelectorAll('.sort-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentSort = btn.dataset.sort;
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+
+function getSorted() {
+  const copy = [...registrars];
+  switch(currentSort) {
+    case 'name':  return copy.sort((a,b) => a.name.localeCompare(b.name));
+    case 'gpt2':  return copy.sort((a,b) => new Date(a.gpt2Date) - new Date(b.gpt2Date));
+    case 'cycle': return copy.sort((a,b) => (a.cycleId||'').localeCompare(b.cycleId||''));
+    default:      return copy;
+  }
+}
+
+// ── Render ──
+function render() {
+  const n = registrars.length;
+  countBadge.textContent = n + ' registrar' + (n !== 1 ? 's' : '');
+
+  if (n === 0) {
+    resultsArea.style.display = 'none';
+    emptyState.style.display = '';
+    return;
+  }
+  resultsArea.style.display = '';
+  emptyState.style.display = 'none';
+
+  // Summary pills
+  const counts = {};
+  registrars.forEach(r => { counts[r.cycleId] = (counts[r.cycleId]||0) + 1; });
+  summaryPills.innerHTML = '<span class="summary-label">By cycle:</span>' +
+    Object.entries(counts).sort(([a],[b]) => a.localeCompare(b))
+      .map(([c,cnt]) => `<span class="pill">${c} <span class="pill-count">×${cnt}</span></span>`).join('');
+
+  // Table
+  const sorted = getSorted();
+  tableBody.innerHTML = sorted.map(r => {
+    const cycle = findCycleById(r.cycleId);
+    const status = getCycleStatus(cycle);
+    const enrol = cycle ? `<span class="date-range">${fmtDate(cycle.enrolOpen)} — ${fmtDate(cycle.enrolClose)}</span>` : '—';
+    const exams = cycle ? `
+      <div class="exam-line"><span class="exam-label">AKT</span>${fmtDate(cycle.aktDate)}</div>
+      <div class="exam-line"><span class="exam-label">KFP</span>${fmtDate(cycle.kfpDate)}</div>` : '—';
+
+    return `<tr>
+      <td><span class="reg-name" id="name-${r.id}">${esc(r.name)}</span></td>
+      <td id="date-${r.id}">${fmtDate(new Date(r.gpt2Date))}</td>
+      <td><span class="cycle-tag">${r.cycleId}</span></td>
+      <td>${enrol}</td>
+      <td>${exams}</td>
+      <td>
+        <span class="status-dot" style="background:${status.color}"></span>
+        <span class="status-text" style="color:${status.color}">${status.label}</span>
+      </td>
+      <td style="text-align:center">
+        <div class="actions-cell">
+          <button class="icon-btn" onclick="startEdit('${r.id}')" title="Edit">✎</button>
+          <button class="icon-btn-danger" onclick="removeReg('${r.id}')" title="Remove">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ── Edit / Remove ──
+window.removeReg = function(id) {
+  registrars = registrars.filter(r => r.id !== id);
+  saveData();
+  render();
+};
+
+window.startEdit = function(id) {
+  const r = registrars.find(x => x.id === id);
+  if (!r) return;
+
+  const nameCell = document.getElementById('name-' + id);
+  const dateCell = document.getElementById('date-' + id);
+  if (!nameCell || !dateCell) return;
+
+  nameCell.innerHTML = `<input class="edit-input" id="edit-name-${id}" value="${esc(r.name)}">`;
+  dateCell.innerHTML = `<input type="date" class="edit-input" id="edit-date-${id}" value="${r.gpt2Date}">`;
+
+  // Replace edit button with save/cancel
+  const actionsCell = nameCell.closest('tr').querySelector('.actions-cell');
+  actionsCell.innerHTML = `
+    <button class="icon-btn" onclick="saveEdit('${id}')" title="Save">✓</button>
+    <button class="icon-btn" onclick="render()" title="Cancel">✕</button>
+  `;
+};
+
+window.saveEdit = function(id) {
+  const nameEl = document.getElementById('edit-name-' + id);
+  const dateEl = document.getElementById('edit-date-' + id);
+  if (!nameEl || !dateEl) return;
+
+  const newName = nameEl.value.trim();
+  const newDate = dateEl.value;
+  if (!newName || !newDate) return;
+
+  const cycle = findEligibleCycle(newDate);
+  registrars = registrars.map(r =>
+    r.id === id ? { ...r, name: newName, gpt2Date: newDate, cycleId: cycle ? cycle.id : 'N/A' } : r
+  );
+  saveData();
+  render();
+};
+
+// ── Reference table ──
+function renderRefTable() {
+  refBody.innerHTML = ALL_CYCLES
+    .filter(c => { const y = parseInt(c.id); return y >= 2025 && y <= 2030; })
+    .map(c => `<tr>
+      <td><strong>${c.id}</strong></td>
+      <td>${fmtDate(c.enrolOpen)}</td>
+      <td>${fmtDate(c.enrolClose)}</td>
+      <td>${fmtDate(c.aktDate)}</td>
+      <td>${fmtDate(c.kfpDate)}</td>
+    </tr>`).join('');
+}
+
+// ── Init ──
+loadData();
+render();
+renderRefTable();
+</script>
+</body>
+</html>
